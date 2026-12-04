@@ -73,43 +73,55 @@ export class PrismaOrderRepository extends OrderRepository {
     return this.toEntity(order);
   }
 
-  async findAll(userId?: string): Promise<OrderEntity[]> {
+  async findAll(userId: string): Promise<OrderEntity[]> {
     const orders = await this.prisma.order.findMany({
-      where: userId ? { userId } : undefined,
+      where: { userId },
       include: orderInclude,
       orderBy: { createdAt: 'desc' },
     });
     return orders.map((order) => this.toEntity(order));
   }
 
-  async findById(id: string): Promise<OrderEntity | null> {
-    const order = await this.prisma.order.findUnique({
-      where: { id },
+  async findById(userId: string, id: string): Promise<OrderEntity | null> {
+    const order = await this.prisma.order.findFirst({
+      where: { userId, id },
       include: orderInclude,
     });
     return order ? this.toEntity(order) : null;
   }
 
-  async cancel(id: string): Promise<OrderEntity> {
+  async cancel(userId: string, id: string): Promise<OrderEntity | null> {
     const order = await this.prisma.$transaction(async (tx) => {
-      const updatedOrder = await tx.order.update({
-        where: { id },
+      const result = await tx.order.updateMany({
+        where: { id, userId, status: 'PENDING' },
         data: { status: 'CANCELED' },
+      });
+
+      if (result.count === 0) {
+        return null;
+      }
+
+      const orderWithItems = await tx.order.findFirst({
+        where: { id, userId },
         include: orderInclude,
       });
 
+      if (!orderWithItems) {
+        throw new Error('Pedido não encontrado após atualização.');
+      }
+
       // Devolve os itens ao estoque ao cancelar
-      for (const item of updatedOrder.items) {
+      for (const item of orderWithItems.items) {
         await tx.product.update({
           where: { id: item.productId },
           data: { stock: { increment: item.quantity } },
         });
       }
 
-      return updatedOrder;
+      return orderWithItems;
     });
 
-    return this.toEntity(order);
+    return order ? this.toEntity(order) : null;
   }
 
   private toEntity(

@@ -1,4 +1,3 @@
-// src/modules/users/users.service.ts
 import {
   Injectable,
   ConflictException,
@@ -27,12 +26,8 @@ export class UsersService {
     return this.userRepository.create({ ...data, password: hashedPassword });
   }
 
-  async findAll(): Promise<UserEntity[]> {
-    return this.userRepository.findAll();
-  }
-
-  async findById(id: string): Promise<UserEntity> {
-    const user = await this.userRepository.findById(id);
+  async findById(userId: string): Promise<UserEntity> {
+    const user = await this.userRepository.findById(userId);
     if (!user) throw new NotFoundException('Usuário não encontrado.');
     return user;
   }
@@ -41,17 +36,17 @@ export class UsersService {
     return this.userRepository.findCredentialsByEmail(email);
   }
 
-  async update(id: string, data: UpdateUserData): Promise<UserEntity> {
-    await this.findById(id);
+  async update(userId: string, data: UpdateUserData): Promise<UserEntity> {
+    await this.findById(userId);
     const hashedData: UpdateUserData = {
       ...data,
       ...(data.password ? { password: await argon2.hash(data.password) } : {}),
     };
-    return this.userRepository.update(id, hashedData);
+    return this.userRepository.update(userId, hashedData);
   }
 
-  async remove(id: string): Promise<void> {
-    await this.findById(id);
-    await this.userRepository.delete(id);
+  async remove(userId: string): Promise<void> {
+    await this.findById(userId);
+    await this.userRepository.delete(userId);
   }
 }

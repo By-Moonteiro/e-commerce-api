@@ -28,6 +28,10 @@ export interface CreateOrderItemData {
   quantity: number;
 }
 
+export interface CreateOrderInput {
+  items: CreateOrderItemData[];
+}
+
 export interface CreateOrderData {
   userId: string;
   items: CreateOrderItemData[];

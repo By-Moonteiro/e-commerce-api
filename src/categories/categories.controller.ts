@@ -19,11 +19,7 @@ import {
   updateCategorySchema,
   type UpdateCategoryDto,
 } from './dto/update-category.dto.js';
-import type {
-  CategoryEntity,
-  CreateCategoryData,
-  UpdateCategoryData,
-} from './entities/category.entity.js';
+import type { CategoryEntity } from './entities/category.entity.js';
 
 @Controller('categories')
 export class CategoriesController {

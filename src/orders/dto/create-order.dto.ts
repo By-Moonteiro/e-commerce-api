@@ -12,7 +12,6 @@ export const createOrderItemSchema = z.object({
 export type CreateOrderItemDto = z.infer<typeof createOrderItemSchema>;
 
 export const createOrderSchema = z.object({
-  userId: z.uuid('userId deve ser um UUID válido'),
   items: z
     .array(createOrderItemSchema)
     .min(1, 'O pedido precisa ter ao menos 1 item')
