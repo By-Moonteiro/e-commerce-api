@@ -4,6 +4,7 @@ import { UserRepository } from './user.repository.js';
 import {
   CreateUserData,
   UpdateUserData,
+  UserCredentials,
   UserEntity,
 } from '../entities/user.entity.js';
 
@@ -26,15 +27,9 @@ export class PrismaUserRepository implements UserRepository {
     });
   }
 
-  async findAll(): Promise<UserEntity[]> {
-    return await this.prisma.user.findMany({
-      select: publicUser,
-    });
-  }
-
-  async findById(id: string): Promise<UserEntity | null> {
+  async findById(userId: string): Promise<UserEntity | null> {
     return await this.prisma.user.findUnique({
-      where: { id },
+      where: { id: userId },
       select: publicUser,
     });
   }
@@ -46,23 +41,23 @@ export class PrismaUserRepository implements UserRepository {
     });
   }
 
-  async findCredentialsByEmail(email: string) {
+  async findCredentialsByEmail(email: string): Promise<UserCredentials | null> {
     return await this.prisma.user.findUnique({
       where: { email },
     });
   }
 
-  async update(id: string, data: UpdateUserData): Promise<UserEntity> {
+  async update(userId: string, data: UpdateUserData): Promise<UserEntity> {
     return await this.prisma.user.update({
-      where: { id },
+      where: { id: userId },
       data,
       select: publicUser,
     });
   }
 
-  async delete(id: string): Promise<void> {
+  async delete(userId: string): Promise<void> {
     await this.prisma.user.delete({
-      where: { id },
+      where: { id: userId },
     });
   }
 }

@@ -1,12 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Post, Put } from '@nestjs/common';
 import { UsersService } from './users.service.js';
 import {
   type CreateUserDTO,
@@ -15,9 +7,10 @@ import {
   updateUserSchema,
 } from './dto/user.schema.js';
 import { UserEntity } from './entities/user.entity.js';
-import { idSchema } from '../common/schemas/id.schema.js';
 import { Public } from '../auth/decorators/public.decorator.js';
 import { ApiOperation } from '@nestjs/swagger';
+import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
+import type { JwtPayload } from '../auth/types/jwt-payload.type.js';
 
 @Controller('users')
 export class UsersController {
@@ -32,26 +25,21 @@ export class UsersController {
     return this.usersService.create(data);
   }
 
-  @Get()
-  findAll(): Promise<UserEntity[]> {
-    return this.usersService.findAll();
+  @Get('me')
+  findMe(@CurrentUser() user: JwtPayload): Promise<UserEntity> {
+    return this.usersService.findById(user.sub);
   }
 
-  @Get(':id')
-  findById(@Param('id', { schema: idSchema }) id: string): Promise<UserEntity> {
-    return this.usersService.findById(id);
-  }
-
-  @Put(':id')
+  @Put('me')
   update(
-    @Param('id', { schema: idSchema }) id: string,
+    @CurrentUser() user: JwtPayload,
     @Body({ schema: updateUserSchema }) data: UpdateUserDTO,
   ): Promise<UserEntity> {
-    return this.usersService.update(id, data);
+    return this.usersService.update(user.sub, data);
   }
 
-  @Delete(':id')
-  remove(@Param('id', { schema: idSchema }) id: string): Promise<void> {
-    return this.usersService.remove(id);
+  @Delete('me')
+  remove(@CurrentUser() user: JwtPayload): Promise<void> {
+    return this.usersService.remove(user.sub);
   }
 }
