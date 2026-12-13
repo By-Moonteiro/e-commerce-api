@@ -10,6 +10,8 @@ import {
   Post,
 } from '@nestjs/common';
 
+import { Roles } from '../auth/decorators/roles.decorator.js';
+import { Role } from '../auth/types/role.type.js';
 import { idSchema } from '../common/schemas/id.schema.js';
 import { CategoriesService } from './categories.service.js';
 import {
@@ -26,6 +28,7 @@ import type { CategoryEntity } from './entities/category.entity.js';
 export class CategoriesController {
   constructor(private readonly categoriesService: CategoriesService) {}
 
+  @Roles(Role.ADMIN)
   @Post()
   create(
     @Body({ schema: createCategorySchema }) data: CreateCategoryDto,
@@ -45,6 +48,7 @@ export class CategoriesController {
     return this.categoriesService.findByIdOrFail(id);
   }
 
+  @Roles(Role.ADMIN)
   @Patch(':id')
   update(
     @Param('id', { schema: idSchema }) id: string,
@@ -53,6 +57,7 @@ export class CategoriesController {
     return this.categoriesService.update({ id, data });
   }
 
+  @Roles(Role.ADMIN)
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   remove(@Param('id', { schema: idSchema }) id: string): Promise<void> {
