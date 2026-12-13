@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+
 import { CategoriesController } from './categories.controller.js';
 import { CategoriesService } from './categories.service.js';
 import { CategoryRepository } from './repositories/category.repository.js';

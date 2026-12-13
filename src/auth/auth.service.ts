@@ -1,8 +1,9 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import type { JwtPayload } from './types/jwt-payload.type.js';
 import * as argon2 from 'argon2';
+
 import { UsersService } from '../users/users.service.js';
+import type { JwtPayload } from './types/jwt-payload.type.js';
 
 @Injectable()
 export class AuthService {

@@ -1,5 +1,9 @@
 import { Body, Controller, Delete, Get, Post, Put } from '@nestjs/common';
-import { UsersService } from './users.service.js';
+import { ApiOperation } from '@nestjs/swagger';
+
+import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
+import { Public } from '../auth/decorators/public.decorator.js';
+import type { JwtPayload } from '../auth/types/jwt-payload.type.js';
 import {
   type CreateUserDTO,
   type UpdateUserDTO,
@@ -7,10 +11,7 @@ import {
   updateUserSchema,
 } from './dto/user.schema.js';
 import { UserEntity } from './entities/user.entity.js';
-import { Public } from '../auth/decorators/public.decorator.js';
-import { ApiOperation } from '@nestjs/swagger';
-import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
-import type { JwtPayload } from '../auth/types/jwt-payload.type.js';
+import { UsersService } from './users.service.js';
 
 @Controller('users')
 export class UsersController {

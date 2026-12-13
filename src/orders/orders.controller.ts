@@ -1,4 +1,7 @@
 import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
+
+import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
+import type { JwtPayload } from '../auth/types/jwt-payload.type.js';
 import { idSchema } from '../common/schemas/id.schema.js';
 import {
   createOrderSchema,
@@ -6,8 +9,6 @@ import {
 } from './dto/create-order.dto.js';
 import type { OrderEntity } from './entities/order.entity.js';
 import { OrdersService } from './orders.service.js';
-import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
-import type { JwtPayload } from '../auth/types/jwt-payload.type.js';
 
 @Controller('orders')
 export class OrdersController {

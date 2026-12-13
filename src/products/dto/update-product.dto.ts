@@ -1,4 +1,5 @@
 import { z } from 'zod';
+
 import { productFields } from './create-product.dto.js';
 
 export const updateProductSchema = z

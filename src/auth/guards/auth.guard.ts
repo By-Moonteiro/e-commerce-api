@@ -5,9 +5,10 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+
 import { AuthService } from '../auth.service.js';
-import { AuthRequest } from '../types/auth-request.type.js';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator.js';
+import { AuthRequest } from '../types/auth-request.type.js';
 
 @Injectable()
 export class AuthGuard implements CanActivate {

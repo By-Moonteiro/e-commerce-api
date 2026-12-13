@@ -1,8 +1,9 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { AuthService } from './auth.service.js';
-import { UsersService } from '../users/users.service.js';
-import type { JwtService } from '@nestjs/jwt';
 import { UnauthorizedException } from '@nestjs/common';
+import type { JwtService } from '@nestjs/jwt';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+
+import { UsersService } from '../users/users.service.js';
+import { AuthService } from './auth.service.js';
 
 vi.mock('argon2', () => ({
   verify: vi.fn(),

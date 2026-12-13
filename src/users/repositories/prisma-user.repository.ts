@@ -1,12 +1,13 @@
 import { Injectable } from '@nestjs/common';
+
 import { PrismaService } from '../../prisma/prisma.service.js';
-import { UserRepository } from './user.repository.js';
 import {
   CreateUserData,
   UpdateUserData,
   UserCredentials,
   UserEntity,
 } from '../entities/user.entity.js';
+import { UserRepository } from './user.repository.js';
 
 const publicUser = {
   id: true,

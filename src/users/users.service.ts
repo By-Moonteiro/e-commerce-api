@@ -3,14 +3,15 @@ import {
   ConflictException,
   NotFoundException,
 } from '@nestjs/common';
-import { UserRepository } from './repositories/user.repository.js';
+import * as argon2 from 'argon2';
+
 import {
   CreateUserData,
   UpdateUserData,
   UserCredentials,
   UserEntity,
 } from './entities/user.entity.js';
-import * as argon2 from 'argon2';
+import { UserRepository } from './repositories/user.repository.js';
 
 @Injectable()
 export class UsersService {
