@@ -199,6 +199,9 @@ A API calcula o total a partir dos preços dos produtos e registra o preço unit
 | `pnpm build`                  | Compila a aplicação                     |
 | `pnpm typecheck`              | Verifica os tipos TypeScript            |
 | `pnpm format:check`           | Confere a formatação sem alterar arquivos |
+| `pnpm format`                 | Formata o código com Oxfmt              |
+| `pnpm lint`                   | Analisa o código com Oxlint             |
+| `pnpm test`                   | Roda os testes com Vitest               |
 | `pnpm db:up` / `pnpm db:down` | Inicia ou para o PostgreSQL local       |
 | `pnpm prisma:generate`        | Gera o Prisma Client                    |
 | `pnpm prisma:migrate`         | Executa migrations em desenvolvimento   |
@@ -206,7 +209,9 @@ A API calcula o total a partir dos preços dos produtos e registra o preço unit
 
 Outros comandos disponíveis estão definidos no `package.json`.
 
+## Integração contínua
 
+A cada push ou pull request para a `main`, o GitHub Actions instala as dependências, gera o Prisma Client e verifica formatação (Oxfmt), lint (Oxlint), tipos, testes e build.
 
 ## Limitações atuais
 
