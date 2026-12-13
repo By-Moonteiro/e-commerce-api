@@ -7,13 +7,14 @@ API REST para gerenciamento de usuários, categorias, produtos e pedidos, desenv
 [![NestJS](https://img.shields.io/badge/NestJS-12-E0234E?style=for-the-badge&logo=nestjs&logoColor=white)](https://nestjs.com/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Fastify](https://img.shields.io/badge/Fastify-5-000000?style=for-the-badge&logo=fastify&logoColor=white)](https://fastify.dev/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-336791?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-336791?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![Prisma](https://img.shields.io/badge/Prisma-6-2D3748?style=for-the-badge&logo=prisma&logoColor=white)](https://www.prisma.io/)
 [![Zod](https://img.shields.io/badge/Zod-4-3E67B1?style=for-the-badge&logo=zod&logoColor=white)](https://zod.dev/)
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
 [![pnpm](https://img.shields.io/badge/pnpm-11-F69220?style=for-the-badge&logo=pnpm&logoColor=white)](https://pnpm.io/)
 [![JWT](https://img.shields.io/badge/JWT-Access_Token-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)](https://jwt.io/)
 [![Vitest](https://img.shields.io/badge/Vitest-4-6E9F18?style=for-the-badge&logo=vitest&logoColor=white)](https://vitest.dev/)
+[![CI](https://img.shields.io/github/actions/workflow/status/By-Moonteiro/e-commerce-api/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/By-Moonteiro/e-commerce-api/actions/workflows/ci.yml)
 
 </div>
 
@@ -27,17 +28,17 @@ O foco está em aplicar os conceitos estudados em um projeto funcional, evoluind
 
 ## Funcionalidades
 
-- CRUD de usuários, categorias e produtos.
+- Cadastro de usuários e gerenciamento do próprio perfil.
+- CRUD de categorias e produtos.
 - Hash e verificação de senhas com Argon2, sem expor os hashes nas respostas de usuário.
 - Filtro de produtos por categoria e parte do nome.
-- Criação e consulta de pedidos, com filtro opcional por usuário.
+- Criação, consulta e cancelamento de pedidos do usuário autenticado.
 - Cálculo do total no servidor e registro do preço unitário no momento da compra.
 - Baixa de estoque na criação do pedido e reposição no cancelamento.
 - Validação de payloads e variáveis de ambiente com Zod.
 - Tratamento global de exceções e documentação interativa da API.
-- Autenticação de usuários com JWT (Access Token).
-- Proteção global de rotas por meio de Guard.
-- Acesso público controlado por meio do decorator `@Public()`.
+- Autenticação com JWT (Access Token) e proteção global de rotas por Guard.
+- Rotas públicas definidas com o decorator `@Public()`.
 
 ## Tecnologias
 
@@ -139,10 +140,9 @@ Todas as rotas são relativas a `http://localhost:3000`. Os parâmetros `:id` e 
 | Método   | Rota                 | Sucesso          | Descrição                                      |
 | -------- | -------------------- | ---------------- | ---------------------------------------------- |
 | `POST`   | `/users`             | `201 Created`    | Cadastra um usuário                            |
-| `GET`    | `/users`             | `200 OK`         | Lista usuários                                 |
-| `GET`    | `/users/:id`         | `200 OK`         | Busca um usuário                               |
-| `PUT`    | `/users/:id`         | `200 OK`         | Atualiza um usuário                            |
-| `DELETE` | `/users/:id`         | `200 OK`         | Remove um usuário                              |
+| `GET`    | `/users/me` | `200 OK` | Retorna o perfil do usuário autenticado |
+| `PUT`    | `/users/me` | `200 OK` | Atualiza o próprio perfil               |
+| `DELETE` | `/users/me` | `200 OK` | Remove a própria conta                  |
 | `POST`   | `/categories`        | `201 Created`    | Cadastra uma categoria                         |
 | `GET`    | `/categories`        | `200 OK`         | Lista categorias                               |
 | `GET`    | `/categories/:id`    | `200 OK`         | Busca uma categoria                            |
@@ -173,22 +173,18 @@ Authorization: Bearer <access_token>
 | --------------- | ------------ | ----------------------------------------------------------- |
 | `GET /products` | `categoryId` | Filtra pelo UUID da categoria                               |
 | `GET /products` | `search`     | Busca parte do nome sem diferenciar maiúsculas e minúsculas |
-| `GET /orders`   | `userId`     | Filtra pedidos pelo UUID do usuário                         |
 
 ### Exemplo: criar um pedido
 
-O usuário e os produtos devem existir previamente. Envie os produtos e suas quantidades; o total e o preço unitário são calculados pela API.
+Os produtos devem existir previamente. Envie os produtos e suas quantidades; o total e o preço unitário são calculados pela API.
 
 ```bash
 curl -X POST http://localhost:3000/orders \
+  -H 'Authorization: Bearer <access_token>' \
   -H 'Content-Type: application/json' \
   -d '{
-    "userId": "550e8400-e29b-41d4-a716-446655440000",
     "items": [
-      {
-        "productId": "6ba7b810-9dad-41d1-80b4-00c04fd430c8",
-        "quantity": 2
-      }
+      { "productId": "6ba7b810-9dad-41d1-80b4-00c04fd430c8", "quantity": 2 }
     ]
   }'
 ```
@@ -202,12 +198,15 @@ A API calcula o total a partir dos preços dos produtos e registra o preço unit
 | `pnpm start:dev`              | Inicia a API em modo de desenvolvimento |
 | `pnpm build`                  | Compila a aplicação                     |
 | `pnpm typecheck`              | Verifica os tipos TypeScript            |
+| `pnpm format:check`           | Confere a formatação sem alterar arquivos |
 | `pnpm db:up` / `pnpm db:down` | Inicia ou para o PostgreSQL local       |
 | `pnpm prisma:generate`        | Gera o Prisma Client                    |
 | `pnpm prisma:migrate`         | Executa migrations em desenvolvimento   |
 | `pnpm prisma:studio`          | Abre o Prisma Studio                    |
 
 Outros comandos disponíveis estão definidos no `package.json`.
+
+
 
 ## Limitações atuais
 
