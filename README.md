@@ -39,6 +39,7 @@ O foco está em aplicar os conceitos estudados em um projeto funcional, evoluind
 - Tratamento global de exceções e documentação interativa da API.
 - Autenticação com JWT (Access Token) e proteção global de rotas por Guard.
 - Rotas públicas definidas com o decorator `@Public()`.
+- Rate limiting: 100 requisições por minuto para a API e 5 requisições por minuto para o login.
 
 ## Tecnologias
 
@@ -140,9 +141,9 @@ Todas as rotas são relativas a `http://localhost:3000`. Os parâmetros `:id` e 
 | Método   | Rota                 | Sucesso          | Descrição                                      |
 | -------- | -------------------- | ---------------- | ---------------------------------------------- |
 | `POST`   | `/users`             | `201 Created`    | Cadastra um usuário                            |
-| `GET`    | `/users/me` | `200 OK` | Retorna o perfil do usuário autenticado |
-| `PUT`    | `/users/me` | `200 OK` | Atualiza o próprio perfil               |
-| `DELETE` | `/users/me` | `200 OK` | Remove a própria conta                  |
+| `GET`    | `/users/me`          | `200 OK`         | Retorna o perfil do usuário autenticado        |
+| `PUT`    | `/users/me`          | `200 OK`         | Atualiza o próprio perfil                      |
+| `DELETE` | `/users/me`          | `200 OK`         | Remove a própria conta                         |
 | `POST`   | `/categories`        | `201 Created`    | Cadastra uma categoria                         |
 | `GET`    | `/categories`        | `200 OK`         | Lista categorias                               |
 | `GET`    | `/categories/:id`    | `200 OK`         | Busca uma categoria                            |
@@ -193,19 +194,19 @@ A API calcula o total a partir dos preços dos produtos e registra o preço unit
 
 ## Scripts úteis
 
-| Comando                       | Descrição                               |
-| ----------------------------- | --------------------------------------- |
-| `pnpm start:dev`              | Inicia a API em modo de desenvolvimento |
-| `pnpm build`                  | Compila a aplicação                     |
-| `pnpm typecheck`              | Verifica os tipos TypeScript            |
+| Comando                       | Descrição                                 |
+| ----------------------------- | ----------------------------------------- |
+| `pnpm start:dev`              | Inicia a API em modo de desenvolvimento   |
+| `pnpm build`                  | Compila a aplicação                       |
+| `pnpm typecheck`              | Verifica os tipos TypeScript              |
 | `pnpm format:check`           | Confere a formatação sem alterar arquivos |
-| `pnpm format`                 | Formata o código com Oxfmt              |
-| `pnpm lint`                   | Analisa o código com Oxlint             |
-| `pnpm test`                   | Roda os testes com Vitest               |
-| `pnpm db:up` / `pnpm db:down` | Inicia ou para o PostgreSQL local       |
-| `pnpm prisma:generate`        | Gera o Prisma Client                    |
-| `pnpm prisma:migrate`         | Executa migrations em desenvolvimento   |
-| `pnpm prisma:studio`          | Abre o Prisma Studio                    |
+| `pnpm format`                 | Formata o código com Oxfmt                |
+| `pnpm lint`                   | Analisa o código com Oxlint               |
+| `pnpm test`                   | Roda os testes com Vitest                 |
+| `pnpm db:up` / `pnpm db:down` | Inicia ou para o PostgreSQL local         |
+| `pnpm prisma:generate`        | Gera o Prisma Client                      |
+| `pnpm prisma:migrate`         | Executa migrations em desenvolvimento     |
+| `pnpm prisma:studio`          | Abre o Prisma Studio                      |
 
 Outros comandos disponíveis estão definidos no `package.json`.
 
@@ -218,6 +219,7 @@ A cada push ou pull request para a `main`, o GitHub Actions instala as dependên
 - As listagens não possuem paginação.
 - A autenticação utiliza somente Access Tokens, sem implementação de Refresh Tokens.
 - A cobertura de testes automatizados ainda é parcial.
+- A contagem do rate limit fica em memória: zera ao reiniciar e não é compartilhada entre instâncias.
 
 ## Uso de ferramentas de IA
 
