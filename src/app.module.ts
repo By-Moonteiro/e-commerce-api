@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule, seconds } from '@nestjs/throttler';
 
 import { AuthModule } from './auth/auth.module.js';
 import { CategoriesModule } from './categories/categories.module.js';
@@ -16,6 +18,7 @@ import { UsersModule } from './users/users.module.js';
       validationSchema: envSchema,
       cache: true,
     }),
+    ThrottlerModule.forRoot([{ ttl: seconds(60), limit: 100 }]),
     PrismaModule,
     UsersModule,
     ProductsModule,
@@ -24,6 +27,6 @@ import { UsersModule } from './users/users.module.js';
     AuthModule,
   ],
   controllers: [],
-  providers: [],
+  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}
