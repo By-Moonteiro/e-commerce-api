@@ -40,6 +40,7 @@ export class AuthService {
     const accessToken = await this.signAccessToken({
       sub: user.id,
       email: user.email,
+      role: user.role,
     });
 
     return { accessToken };

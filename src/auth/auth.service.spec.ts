@@ -22,6 +22,7 @@ describe('AuthService', () => {
         id: 'user-123',
         email: 'user@test.com',
         password: 'hashed-password',
+        role: 'CUSTOMER',
       };
 
       const usersService = {
@@ -54,6 +55,7 @@ describe('AuthService', () => {
       expect(jwtService.signAsync).toHaveBeenCalledWith({
         sub: 'user-123',
         email: 'user@test.com',
+        role: 'CUSTOMER',
       });
     });
 
@@ -122,6 +124,7 @@ describe('AuthService', () => {
       const payload = {
         sub: 'user-123',
         email: 'user@test.com',
+        role: 'CUSTOMER' as const,
       };
 
       const token = await authService.signAccessToken(payload);
