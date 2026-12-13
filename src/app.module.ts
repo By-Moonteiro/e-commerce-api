@@ -18,7 +18,10 @@ import { UsersModule } from './users/users.module.js';
       validationSchema: envSchema,
       cache: true,
     }),
-    ThrottlerModule.forRoot([{ ttl: seconds(60), limit: 100 }]),
+    ThrottlerModule.forRoot({
+      throttlers: [{ ttl: seconds(60), limit: 100 }],
+      getTracker: (req) => req.headers['cf-connecting-ip'] ?? req.ip,
+    }),
     PrismaModule,
     UsersModule,
     ProductsModule,
