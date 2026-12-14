@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { CreateOrderData, OrderEntity } from '../entities/order.entity.js';
+import { InsufficientStockError } from '../errors/insufficient-stock.error.js';
 import { OrderRepository } from './order.repository.js';
 
 const orderInclude = {
@@ -48,10 +49,15 @@ export class PrismaOrderRepository extends OrderRepository {
         const product = productsById.get(item.productId)!;
 
         // Baixa o estoque no banco
-        await tx.product.update({
-          where: { id: product.id },
+
+        const { count } = await tx.product.updateMany({
+          where: { id: product.id, stock: { gte: item.quantity } },
           data: { stock: { decrement: item.quantity } },
         });
+
+        if (count === 0) {
+          throw new InsufficientStockError(product.name);
+        }
 
         total = total.plus(product.price.mul(item.quantity));
         itemsData.push({

@@ -10,6 +10,7 @@ import {
   CreateOrderInput,
   OrderEntity,
 } from './entities/order.entity.js';
+import { InsufficientStockError } from './errors/insufficient-stock.error.js';
 import { OrderRepository } from './repositories/order.repository.js';
 
 @Injectable()
@@ -52,7 +53,14 @@ export class OrdersService {
       userId,
     };
 
-    return this.orderRepository.create(orderData);
+    try {
+      return await this.orderRepository.create(orderData);
+    } catch (error) {
+      if (error instanceof InsufficientStockError) {
+        throw new ConflictException(error.message);
+      }
+      throw error;
+    }
   }
 
   findAll(userId: string): Promise<OrderEntity[]> {
