@@ -29,7 +29,7 @@ O foco está em aplicar os conceitos estudados em um projeto funcional, evoluind
 ## Funcionalidades
 
 - Cadastro de usuários e gerenciamento do próprio perfil.
-- CRUD de categorias e produtos.
+- CRUD de categorias e produtos, com escrita restrita a administradores (RBAC).
 - Hash e verificação de senhas com Argon2, sem expor os hashes nas respostas de usuário.
 - Filtro de produtos por categoria e parte do nome.
 - Criação, consulta e cancelamento de pedidos do usuário autenticado.
@@ -71,6 +71,10 @@ Os contratos abstratos são usados na injeção de dependências do NestJS, enqu
 A autenticação é implementada por meio de um Guard global, responsável por verificar os tokens JWT nas rotas protegidas.
 
 O fluxo de login valida as credenciais do usuário utilizando Argon2 e, em caso de sucesso, gera um Access Token. O decorator `@Public()` permite definir endpoints que não exigem autenticação.
+
+### Autorização
+
+Cada usuário tem um papel, `CUSTOMER` (padrão) ou `ADMIN`, incluído no token no login. O `RolesGuard` protege as rotas marcadas com `@Roles()`, respondendo `403 Forbidden` a quem não tem permissão. O primeiro administrador é promovido diretamente no banco.
 
 ## Como executar localmente
 
