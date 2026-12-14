@@ -14,6 +14,10 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const response = host.switchToHttp().getResponse<FastifyReply>();
     const { status, message } = this.getError(exception);
 
+    if (status >= 500) {
+      response.log.error({ err: exception }, 'Erro não tratado');
+    }
+
     response.status(status).send({
       statusCode: status,
       timestamp: new Date().toISOString(),
