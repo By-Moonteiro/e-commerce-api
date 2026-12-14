@@ -12,9 +12,14 @@ import { AppModule } from './app.module.js';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
 
 async function bootstrap() {
+  const logger =
+    process.env.NODE_ENV === 'development'
+      ? { transport: { target: 'pino-pretty' } }
+      : true;
+
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
-    new FastifyAdapter({ logger: true }),
+    new FastifyAdapter({ logger }),
   );
 
   const config = app.get(ConfigService);
