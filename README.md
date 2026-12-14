@@ -64,7 +64,7 @@ O código é organizado por módulos de domínio (`users`, `categories`, `produc
 Controller → Service → Abstract Repository → Prisma Repository → PrismaService → PostgreSQL
 ```
 
-Os contratos abstratos são usados na injeção de dependências do NestJS, enquanto os repositórios concretos cuidam do acesso ao banco. Nas operações de pedidos, as transações ajudam a manter os dados do pedido e do estoque consistentes.
+Os contratos abstratos são usados na injeção de dependências do NestJS, enquanto os repositórios concretos cuidam do acesso ao banco. Nas operações de pedidos, as transações ajudam a manter os dados do pedido e do estoque consistentes. Além disso, a baixa de estoque é condicional e atômica: o banco só atualiza se houver quantidade suficiente, evitando que pedidos simultâneos vendam a mesma unidade.
 
 ### Autenticação
 
