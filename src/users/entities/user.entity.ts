@@ -1,3 +1,5 @@
+import { Role } from '../../auth/types/role.type.js';
+
 export interface UserEntity {
   id: string;
   name: string;
@@ -8,6 +10,7 @@ export interface UserEntity {
 
 export interface UserCredentials extends UserEntity {
   password: string;
+  role: Role;
 }
 
 export interface CreateUserData {

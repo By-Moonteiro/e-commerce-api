@@ -11,6 +11,8 @@ import {
   Query,
 } from '@nestjs/common';
 
+import { Roles } from '../auth/decorators/roles.decorator.js';
+import { Role } from '../auth/types/role.type.js';
 import { idSchema } from '../common/schemas/id.schema.js';
 import {
   createProductSchema,
@@ -31,6 +33,7 @@ import { ProductsService } from './products.service.js';
 export class ProductsController {
   constructor(private readonly productsService: ProductsService) {}
 
+  @Roles(Role.ADMIN)
   @Post()
   create(
     @Body({ schema: createProductSchema }) data: CreateProductDto,
@@ -52,6 +55,7 @@ export class ProductsController {
     return this.productsService.findByIdOrFail(id);
   }
 
+  @Roles(Role.ADMIN)
   @Patch(':id')
   update(
     @Param('id', { schema: idSchema }) id: string,
@@ -60,6 +64,7 @@ export class ProductsController {
     return this.productsService.update({ id, data });
   }
 
+  @Roles(Role.ADMIN)
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   remove(@Param('id', { schema: idSchema }) id: string): Promise<void> {
