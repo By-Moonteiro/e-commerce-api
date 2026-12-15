@@ -28,7 +28,8 @@ export class PrismaOrderRepository extends OrderRepository {
     return user !== null;
   }
 
-  async create(data: CreateOrderData): Promise<OrderEntity> {
+  // Retorna null quando algum produto do pedido não existe
+  async create(data: CreateOrderData): Promise<OrderEntity | null> {
     const order = await this.prisma.$transaction(async (tx) => {
       // Busca os produtos para calcular o total e garantir os preços atuais
       const products = await tx.product.findMany({
@@ -38,6 +39,25 @@ export class PrismaOrderRepository extends OrderRepository {
       const productsById = new Map(
         products.map((product) => [product.id, product]),
       );
+
+      // Passo 1: garante que todos os produtos existem ANTES de mexer no estoque.
+      // Se algum não existir, sai com null sem ter alterado nada no banco.
+      const lines: Array<{
+        product: (typeof products)[number];
+        quantity: number;
+      }> = [];
+
+      for (const item of data.items) {
+        const product = productsById.get(item.productId);
+
+        if (!product) {
+          return null;
+        }
+
+        lines.push({ product, quantity: item.quantity });
+      }
+
+      // Passo 2: baixa o estoque e monta os itens do pedido
       const itemsData: Array<{
         productId: string;
         quantity: number;
@@ -45,24 +65,23 @@ export class PrismaOrderRepository extends OrderRepository {
       }> = [];
       let total = new Prisma.Decimal(0);
 
-      for (const item of data.items) {
-        const product = productsById.get(item.productId)!;
-
-        // Baixa o estoque no banco
-
+      for (const { product, quantity } of lines) {
+        // Update condicional e atômico: só baixa se ainda houver estoque.
+        // Protege contra pedidos paralelos disputando o mesmo produto.
         const { count } = await tx.product.updateMany({
-          where: { id: product.id, stock: { gte: item.quantity } },
-          data: { stock: { decrement: item.quantity } },
+          where: { id: product.id, stock: { gte: quantity } },
+          data: { stock: { decrement: quantity } },
         });
 
         if (count === 0) {
+          // O throw faz o rollback de todos os decrementos anteriores
           throw new InsufficientStockError(product.name);
         }
 
-        total = total.plus(product.price.mul(item.quantity));
+        total = total.plus(product.price.mul(quantity));
         itemsData.push({
           productId: product.id,
-          quantity: item.quantity,
+          quantity,
           unitPrice: product.price,
         });
       }
@@ -77,7 +96,7 @@ export class PrismaOrderRepository extends OrderRepository {
       });
     });
 
-    return this.toEntity(order);
+    return order ? this.toEntity(order) : null;
   }
 
   async findAll(userId: string): Promise<OrderEntity[]> {
